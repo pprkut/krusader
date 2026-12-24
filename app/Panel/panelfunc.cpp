@@ -1274,7 +1274,7 @@ void ListPanelFunc::refreshActions()
     panel->_actions->setViewActions[panel->panelType]->setChecked(true);
     panel->_actions->actFTPDisconnect->setEnabled(files()->isRemote()); // allow disconnecting a network session
     panel->_actions->actCreateChecksum->setEnabled(files()->isLocal());
-    panel->_actions->actDirUp->setEnabled(!files()->isRoot());
+    panel->_actions->actDirUp->setEnabled(canDirUp());
     panel->_actions->actRoot->setEnabled(!panel->virtualPath().matches(QUrl::fromLocalFile(QDir::rootPath()), QUrl::StripTrailingSlash));
     panel->_actions->actHome->setEnabled(!atHome());
     panel->_actions->actHistoryBackward->setEnabled(history->canGoBack());
@@ -1395,7 +1395,30 @@ void ListPanelFunc::historyForward()
 
 void ListPanelFunc::dirUp()
 {
-    openUrl(KIO::upUrl(files()->currentDirectory()), files()->currentDirectory().fileName());
+    QUrl url = dirUpOrigin();
+    QString childName;
+    // Parent folders may have been deleted as well. Trying to open a missing local folder does not
+    // change the current directory, so we would be stuck here - go to the closest existing one.
+    do {
+        childName = FileSystem::cleanUrl(url).fileName();
+        url = KIO::upUrl(url);
+    } while (url.isLocalFile() && !QDir(KrServices::urlToLocalPath(url)).exists());
+
+    openUrl(url, childName);
+}
+
+bool ListPanelFunc::canDirUp()
+{
+    const QString path = dirUpOrigin().path();
+    return !path.isEmpty() && path != "/";
+}
+
+QUrl ListPanelFunc::dirUpOrigin()
+{
+    // the filesystem has no directory yet if the first one that should be opened does not exist
+    // (e.g. a restored tab), use the requested URL then
+    const QUrl currentDirectory = files()->currentDirectory();
+    return currentDirectory.isEmpty() ? history->currentUrl() : currentDirectory;
 }
 
 void ListPanelFunc::home()

@@ -1336,7 +1336,7 @@ void ListPanel::updateButtons()
     forwardButton->setEnabled(func->history->canGoForward());
     historyButton->setEnabled(func->history->count() > 1);
     cdRootButton->setEnabled(!virtualPath().matches(QUrl::fromLocalFile(QDir::rootPath()), QUrl::StripTrailingSlash));
-    cdUpButton->setEnabled(!func->files()->isRoot());
+    cdUpButton->setEnabled(func->canDirUp());
     cdHomeButton->setEnabled(!func->atHome());
 }
 

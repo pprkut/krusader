@@ -125,6 +125,8 @@ public:
 
     ListPanelFunc *otherFunc();
     bool atHome();
+    /** Return true if there is a parent folder to go to, else false. */
+    bool canDirUp();
 
     /** Ask user for confirmation before deleting files. Returns only confirmed files.*/
     static QList<QUrl> confirmDeletion(const QList<QUrl> &urls, bool moveToTrash, bool virtualFS, bool showPath);
@@ -144,6 +146,8 @@ protected slots:
 protected:
     QUrl cleanPath(const QUrl &url);
     bool isSyncing(const QUrl &url);
+    // the URL from which to go up
+    QUrl dirUpOrigin();
     // when externallyExecutable == true, the file can be executed or opened with other software
     void openFileNameInternal(const QString &name, bool externallyExecutable);
     void openUrlInternal(const QUrl &url, const QString &nameToMakeCurrent, bool manuallyEntered);
